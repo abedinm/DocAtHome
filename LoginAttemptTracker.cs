@@ -15,7 +15,10 @@ namespace DocAtHome
         {
             if (!_state.TryGetValue(email, out var s)) return false;
             if (s.LockedUntil > DateTime.Now) return true;
-            _state.Remove(email);
+            // Only an expired lock starts the count over. Failures that have not
+            // reached the limit yet (LockedUntil = MinValue) must be kept, or the
+            // check the login form makes before every attempt would erase them.
+            if (s.LockedUntil != DateTime.MinValue) _state.Remove(email);
             return false;
         }
 
