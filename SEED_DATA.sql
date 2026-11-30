@@ -13,33 +13,36 @@ DELETE FROM Nurses;
 DELETE FROM Doctors;
 DELETE FROM Admins;
 
--- Reset identity seeds
-DBCC CHECKIDENT ('Payments',      RESEED, 0);
-DBCC CHECKIDENT ('NurseBookings', RESEED, 0);
-DBCC CHECKIDENT ('Appointments',  RESEED, 0);
-DBCC CHECKIDENT ('Patients',      RESEED, 0);
-DBCC CHECKIDENT ('Nurses',        RESEED, 0);
-DBCC CHECKIDENT ('Doctors',       RESEED, 0);
-DBCC CHECKIDENT ('Admins',        RESEED, 0);
+-- Reset identity seeds so the first row gets ID 1 again.
+-- RESEED 0 only does that on a table that has held rows before: on a brand-new
+-- table the next insert would get ID 0 and every hard-coded ID below would be
+-- off by one. So reseed only the tables that have been used.
+IF (SELECT last_value FROM sys.identity_columns WHERE object_id = OBJECT_ID('Payments'))      IS NOT NULL DBCC CHECKIDENT ('Payments',      RESEED, 0);
+IF (SELECT last_value FROM sys.identity_columns WHERE object_id = OBJECT_ID('NurseBookings')) IS NOT NULL DBCC CHECKIDENT ('NurseBookings', RESEED, 0);
+IF (SELECT last_value FROM sys.identity_columns WHERE object_id = OBJECT_ID('Appointments'))  IS NOT NULL DBCC CHECKIDENT ('Appointments',  RESEED, 0);
+IF (SELECT last_value FROM sys.identity_columns WHERE object_id = OBJECT_ID('Patients'))      IS NOT NULL DBCC CHECKIDENT ('Patients',      RESEED, 0);
+IF (SELECT last_value FROM sys.identity_columns WHERE object_id = OBJECT_ID('Nurses'))        IS NOT NULL DBCC CHECKIDENT ('Nurses',        RESEED, 0);
+IF (SELECT last_value FROM sys.identity_columns WHERE object_id = OBJECT_ID('Doctors'))       IS NOT NULL DBCC CHECKIDENT ('Doctors',       RESEED, 0);
+IF (SELECT last_value FROM sys.identity_columns WHERE object_id = OBJECT_ID('Admins'))        IS NOT NULL DBCC CHECKIDENT ('Admins',        RESEED, 0);
 
 -- ── 1. Admin ─────────────────────────────────────────────────
 INSERT INTO Admins (Email, Password) VALUES
 ('admin@docathome.com', 'Admin@1234');
 
 -- ── 2. Doctors ───────────────────────────────────────────────
-INSERT INTO Doctors (FirstName, LastName, Email, Password, Specialty, IsAvailable) VALUES
-('Rahim',    'Chowdhury',  'rahim@docathome.com',   'Doctor@1234', 'Cardiology',        1),
-('Nadia',    'Islam',      'nadia@docathome.com',    'Doctor@1234', 'General Medicine',  1),
-('Tariq',    'Hassan',     'tariq@docathome.com',    'Doctor@1234', 'Neurology',         1),
-('Farzana',  'Begum',      'farzana@docathome.com',  'Doctor@1234', 'Pediatrics',        0),
-('Imran',    'Siddiqui',   'imran@docathome.com',    'Doctor@1234', 'Orthopedics',       1);
+INSERT INTO Doctors (FirstName, LastName, Email, Password, PhoneNumber, Specialty, HospitalAffiliation, YearsOfExperience, IsAvailable) VALUES
+('Rahim',    'Chowdhury',  'rahim@docathome.com',   'Doctor@1234', '01711-100001', 'Cardiology',        'Dhaka Heart Institute',    12, 1),
+('Nadia',    'Islam',      'nadia@docathome.com',    'Doctor@1234', '01811-100002', 'General Medicine',  'Mirpur General Hospital',   6, 1),
+('Tariq',    'Hassan',     'tariq@docathome.com',    'Doctor@1234', '01911-100003', 'Neurology',         'Dhaka Neuro Centre',        9, 1),
+('Farzana',  'Begum',      'farzana@docathome.com',  'Doctor@1234', '01611-100004', 'Pediatrics',        'Shishu Care Hospital',      4, 0),
+('Imran',    'Siddiqui',   'imran@docathome.com',    'Doctor@1234', '01511-100005', 'Orthopedics',       'Uttara Bone & Joint Clinic', 15, 1);
 
 -- ── 3. Nurses ────────────────────────────────────────────────
-INSERT INTO Nurses (FirstName, LastName, Email, Password, LicenseNumber, IsAvailable) VALUES
-('Sadia',    'Akter',      'sadia@docathome.com',    'Nurse@1234',  'LIC-2021-001',      1),
-('Kamrul',   'Hossain',    'kamrul@docathome.com',   'Nurse@1234',  'LIC-2020-045',      1),
-('Roksana',  'Parvin',     'roksana@docathome.com',  'Nurse@1234',  'LIC-2022-012',      0),
-('Mehedi',   'Hasan',      'mehedi@docathome.com',   'Nurse@1234',  'LIC-2019-088',      1);
+INSERT INTO Nurses (FirstName, LastName, Email, Password, PhoneNumber, LicenseNumber, YearsOfExperience, IsAvailable) VALUES
+('Sadia',    'Akter',      'sadia@docathome.com',    'Nurse@1234',  '01711-200001', 'LIC-2021-001', 4, 1),
+('Kamrul',   'Hossain',    'kamrul@docathome.com',   'Nurse@1234',  '01811-200002', 'LIC-2020-045', 5, 1),
+('Roksana',  'Parvin',     'roksana@docathome.com',  'Nurse@1234',  '01911-200003', 'LIC-2022-012', 3, 0),
+('Mehedi',   'Hasan',      'mehedi@docathome.com',   'Nurse@1234',  '01611-200004', 'LIC-2019-088', 6, 1);
 
 -- ── 4. Patients ──────────────────────────────────────────────
 INSERT INTO Patients
