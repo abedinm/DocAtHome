@@ -31,7 +31,7 @@ Requirements: Visual Studio with the ".NET desktop development" workload, and SQ
    ```
 
    `-S .` is the default local instance; use `-S .\SQLEXPRESS` for SQL Server Express. In SSMS, create the database, select it, then open and execute each file in the same order.
-3. Update the connection string in `App.config` to point to your SQL Server instance.
+3. `App.config` connects to the default local instance (`Data Source=.`) with Windows authentication. For SQL Server Express change it to `Data Source=.\SQLEXPRESS`; for another server, put its name there.
 4. Build and run (F5).
 
 ## Documentation
