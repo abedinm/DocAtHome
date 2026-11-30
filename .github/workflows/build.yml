@@ -7,13 +7,17 @@ on:
 
 jobs:
   build:
-    name: MSBuild (.NET Framework 4.8)
+    name: Build + unit tests (.NET Framework 4.8)
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: microsoft/setup-msbuild@v2
       - name: Build Release
         run: msbuild DocAtHome.csproj -p:Configuration=Release -nologo -v:minimal -warnaserror
+      - name: Build the tests
+        run: msbuild DocAtHome.Tests/DocAtHome.Tests.csproj -restore -p:Configuration=Release -nologo -v:minimal -warnaserror
+      - name: Run the tests
+        run: dotnet test DocAtHome.Tests/DocAtHome.Tests.csproj --no-build -c Release --logger "console;verbosity=normal"
       - name: Upload the executable
         uses: actions/upload-artifact@v4
         with:
