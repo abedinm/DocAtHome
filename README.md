@@ -34,6 +34,17 @@ Requirements: Visual Studio with the ".NET desktop development" workload, and SQ
 3. `App.config` connects to the default local instance (`Data Source=.`) with Windows authentication. For SQL Server Express change it to `Data Source=.\SQLEXPRESS`; for another server, put its name there.
 4. Build and run (F5).
 
+## Tests
+
+`DocAtHome.Tests` is an xUnit project for the logic that does not need a database or a window: email and password validation, the Luhn card check, the login lockout tracker and the one-time reset codes.
+
+```powershell
+msbuild DocAtHome.Tests/DocAtHome.Tests.csproj -restore -p:Configuration=Release
+dotnet test DocAtHome.Tests/DocAtHome.Tests.csproj --no-build -c Release
+```
+
+In Visual Studio, add `DocAtHome.Tests.csproj` to your solution and use Test Explorer. CI builds the app and runs these tests on every pull request.
+
 ## Documentation
 
 - `DIAGRAMS.md` - system and data diagrams
