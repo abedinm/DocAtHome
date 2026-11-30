@@ -22,7 +22,15 @@ C# (.NET Framework, WinForms), SQL Server.
 Requirements: Visual Studio with the ".NET desktop development" workload, and SQL Server (Express edition is fine).
 
 1. Clone the repo and open `DocAtHome.csproj` in Visual Studio.
-2. Create the SQL Server database and load the seed data (see `DocAtHome_Seed_Data.pdf`).
+2. Create the database and its tables, then load the demo data (`DocAtHome_Seed_Data.pdf` describes it):
+
+   ```powershell
+   sqlcmd -S . -E -Q "CREATE DATABASE DocAtHome"
+   sqlcmd -S . -E -d DocAtHome -i schema.sql
+   sqlcmd -S . -E -d DocAtHome -i SEED_DATA.sql
+   ```
+
+   `-S .` is the default local instance; use `-S .\SQLEXPRESS` for SQL Server Express. In SSMS, create the database, select it, then open and execute each file in the same order.
 3. Update the connection string in `App.config` to point to your SQL Server instance.
 4. Build and run (F5).
 
