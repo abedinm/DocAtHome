@@ -1,0 +1,23 @@
+name: Build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  build:
+    name: MSBuild (.NET Framework 4.8)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - name: Build Release
+        run: msbuild DocAtHome.csproj -p:Configuration=Release -nologo -v:minimal -warnaserror
+      - name: Upload the executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: DocAtHome
+          path: |
+            bin/Release/DocAtHome.exe
+            bin/Release/DocAtHome.exe.config

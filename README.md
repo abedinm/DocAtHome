@@ -1,5 +1,7 @@
 # DocAtHome
 
+[![Build](https://github.com/abedinm/DocAtHome/actions/workflows/build.yml/badge.svg)](https://github.com/abedinm/DocAtHome/actions/workflows/build.yml)
+
 A role-based home healthcare management system - book doctors and nurses for at-home visits, with dedicated dashboards per role and a full booking and payment flow. Built as a Windows desktop application in C# WinForms with a SQL Server backend.
 
 ## Features
