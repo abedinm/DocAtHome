@@ -107,7 +107,22 @@ namespace DocAtHome
                 if (result == null || result == DBNull.Value) return false;
 
                 string stored = result.ToString();
-                return stored == password;
+                if (!PasswordHelper.Verify(password, stored)) return false;
+
+                // Replace a legacy plain-text password with a hash now that we know it.
+                // Matching on the old value too means a concurrent change is not overwritten.
+                if (PasswordHelper.NeedsRehash(stored))
+                {
+                    using (var upd = new SqlCommand(
+                        $"UPDATE {tableName} SET Password=@New WHERE Email=@E AND Password=@Old", conn))
+                    {
+                        upd.Parameters.AddWithValue("@New", PasswordHelper.Hash(password));
+                        upd.Parameters.AddWithValue("@E", email);
+                        upd.Parameters.AddWithValue("@Old", stored);
+                        upd.ExecuteNonQuery();
+                    }
+                }
+                return true;
             }
         }
 

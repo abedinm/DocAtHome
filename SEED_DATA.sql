@@ -1,7 +1,8 @@
 -- ============================================================
 --  DocAtHome — Demo Seed Data
 --  Run this ONCE on a clean database before your defense.
---  Passwords are plain text (matches PasswordHelper.Hash).
+--  Passwords are plain text on purpose: PasswordHelper.Verify accepts them and
+--  LoginForm replaces each with a hash the first time that account logs in.
 -- ============================================================
 
 -- ── 0. Clean slate (safe re-run) ────────────────────────────
