@@ -59,6 +59,26 @@ namespace DocAtHome
             _txtCardNumber.BringToFront();
         }
 
+        // Records a payment only when the booking is this patient's, has been accepted,
+        // and has no paid payment yet. Doing the check inside the INSERT (with the lock
+        // hints) means a second click, a second window or a stale grid row cannot add a
+        // duplicate or pay for a Pending/Rejected/Cancelled booking. 0 rows = refused.
+        private const string InsertPaymentSql = @"
+            INSERT INTO Payments
+                (PatientID, RelatedType, RelatedID, Amount, Method, Status, PaidAt, CreatedAt)
+            SELECT @PID, @Type, @RID, @Amt, @Method, @Paid, GETDATE(), GETDATE()
+            WHERE (
+                    (@Type = 'Appointment' AND EXISTS (
+                        SELECT 1 FROM Appointments
+                        WHERE AppointmentID = @RID AND PatientID = @PID AND Status = @Accepted))
+                 OR (@Type = 'NurseBooking' AND EXISTS (
+                        SELECT 1 FROM NurseBookings
+                        WHERE BookingID = @RID AND PatientID = @PID AND Status = @Accepted))
+                  )
+              AND NOT EXISTS (
+                    SELECT 1 FROM Payments WITH (UPDLOCK, HOLDLOCK)
+                    WHERE RelatedType = @Type AND RelatedID = @RID AND Status = @Paid)";
+
         private void PaymentForm_Load(object sender, EventArgs e)
         {
             cmbMethod.Items.Clear();
@@ -147,17 +167,27 @@ namespace DocAtHome
                         patientId = (int)result;
                     }
 
-                    using (var cmd = new SqlCommand(@"
-                        INSERT INTO Payments
-                        (PatientID, RelatedType, RelatedID, Amount, Method, Status, PaidAt, CreatedAt)
-                        VALUES (@PID, @Type, @RID, @Amt, @Method, 'Paid', GETDATE(), GETDATE())", conn))
+                    int inserted;
+                    using (var cmd = new SqlCommand(InsertPaymentSql, conn))
                     {
-                        cmd.Parameters.AddWithValue("@PID",    patientId);
-                        cmd.Parameters.AddWithValue("@Type",   _relatedType);
-                        cmd.Parameters.AddWithValue("@RID",    _relatedId);
-                        cmd.Parameters.AddWithValue("@Amt",    _amount);
-                        cmd.Parameters.AddWithValue("@Method", cmbMethod.Text);
-                        cmd.ExecuteNonQuery();
+                        cmd.Parameters.AddWithValue("@PID",      patientId);
+                        cmd.Parameters.AddWithValue("@Type",     _relatedType);
+                        cmd.Parameters.AddWithValue("@RID",      _relatedId);
+                        cmd.Parameters.AddWithValue("@Amt",      _amount);
+                        cmd.Parameters.AddWithValue("@Method",   cmbMethod.Text);
+                        cmd.Parameters.AddWithValue("@Accepted", BookingStatus.Accepted);
+                        cmd.Parameters.AddWithValue("@Paid",     BookingStatus.Paid);
+                        inserted = cmd.ExecuteNonQuery();
+                    }
+
+                    if (inserted == 0)
+                    {
+                        MessageBox.Show(
+                            "This booking can't be paid for. It is either not accepted yet, not yours, or already paid.",
+                            "Payment Not Recorded", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        this.DialogResult = DialogResult.Cancel;
+                        this.Close();
+                        return;
                     }
                 }
 
