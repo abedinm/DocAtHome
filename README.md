@@ -45,6 +45,10 @@ dotnet test DocAtHome.Tests/DocAtHome.Tests.csproj --no-build -c Release
 
 In Visual Studio, add `DocAtHome.Tests.csproj` to your solution and use Test Explorer. CI builds the app and runs these tests on every pull request.
 
+## Passwords
+
+Passwords are stored as PBKDF2-HMAC-SHA256 hashes (`v1$100000$<salt>$<hash>`, 79 characters, so the `VARCHAR(100)` columns are enough). The demo accounts in `SEED_DATA.sql` start as plain text on purpose; each one is converted to a hash the first time it logs in. A plain-text row is still accepted, so existing databases keep working.
+
 ## Documentation
 
 - `DIAGRAMS.md` - system and data diagrams
