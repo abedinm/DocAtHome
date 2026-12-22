@@ -37,6 +37,22 @@ namespace DocAtHome.Tests
         }
 
         [Fact]
+        public void Login_form_sequence_locks_on_the_fifth_wrong_password()
+        {
+            // LoginForm asks IsLocked() before every attempt, then records the failure.
+            // IsLocked() used to clear the counter whenever the account was not locked,
+            // so the count never passed 1 and the lockout could never trigger.
+            string email = NewEmail();
+            for (int attempt = 1; attempt <= 5; attempt++)
+            {
+                Assert.False(LoginAttemptTracker.IsLocked(email), "locked before attempt " + attempt);
+                LoginAttemptTracker.RecordFailure(email);
+                Assert.Equal(5 - attempt, LoginAttemptTracker.AttemptsRemaining(email));
+            }
+            Assert.True(LoginAttemptTracker.IsLocked(email));
+        }
+
+        [Fact]
         public void Lock_is_per_email_and_ignores_case()
         {
             string email = NewEmail();
